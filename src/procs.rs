@@ -387,7 +387,7 @@ pub fn csv_proc(
                 let line = String::from_utf8_lossy(&buf).to_string();
                 let cs = line.chars();
                 // Check each byte in the line
-                for (_, c) in cs.enumerate() {
+                for c in cs {
                     parser.interpret(c);
                     if parser.is_in_field() && ( flag_solid || c != line_end_char ) {
                         let field = parser.field() as usize;
