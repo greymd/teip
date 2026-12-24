@@ -1,16 +1,16 @@
 use regex::Regex;
 
 pub fn trim_eol(buf: &mut Vec<u8>) -> String {
-    if buf.ends_with(&[b'\r', b'\n']) {
+    if buf.ends_with(b"\r\n") {
         buf.pop();
         buf.pop();
         return "\r\n".to_string();
     }
-    if buf.ends_with(&[b'\n']) {
+    if buf.ends_with(b"\n") {
         buf.pop();
         return "\n".to_string();
     }
-    if buf.ends_with(&[b'\0']) {
+    if buf.ends_with(b"\0") {
         buf.pop();
         return "\0".to_string();
     }
