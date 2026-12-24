@@ -116,7 +116,6 @@ EXAMPLES:
 
 Full documentation at:<https://github.com/greymd/teip>\n",
 )]
-
 struct Args {
     #[structopt(short = "g", help = "Act on lines that match the regular expression <pattern>")]
     regex: Option<String>,
