@@ -2,7 +2,7 @@ use criterion::{black_box, criterion_group, criterion_main, Criterion};
 use std::io::Write;
 use std::process::{Command, Stdio};
 
-static CMD: &'static str = "./target/release/teip";
+const CMD: &str = "./target/release/teip";
 
 fn character_double(lap: usize) {
     let mut child = Command::new(CMD)

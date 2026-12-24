@@ -37,7 +37,7 @@ use impure::onig;
 #[cfg(not(feature = "oniguruma"))]
 use pure::onig;
 
-const CMD: &'static str = env!("CARGO_PKG_NAME"); // "teip"
+const CMD: &str = env!("CARGO_PKG_NAME"); // "teip"
 pub const DEFAULT_CAP: usize = 1024;
 
 lazy_static! {
