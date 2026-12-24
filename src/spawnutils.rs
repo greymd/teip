@@ -197,7 +197,7 @@ pub fn tee(
                 };
             }
     });
-    return Ok((rx1, rx2, handler))
+    Ok((rx1, rx2, handler))
 }
 
 /// Extract numbers from noisey strings.
@@ -225,7 +225,7 @@ pub fn clean_numbers (
         drop(tx);
         debug!("clean_numbers: thread: end");
     });
-    return (rx, handler)
+    (rx, handler)
 }
 
 #[cfg(test)]
