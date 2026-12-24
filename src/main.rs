@@ -204,7 +204,6 @@ fn main() {
     let mut process_each_line = true; // true if single hole is always coveres entire line
     let mut ch: PipeIntercepter;
     let mut flag_dryrun = true;
-    let regex_delimiter;
 
     if let Some(shell) = args.completion {
         use structopt::clap::Shell;
@@ -339,13 +338,12 @@ fn main() {
     }
 
     // If -D option is specified, compile regex delimiter
-    if flag_regex_delimiter {
-        regex_delimiter =
-            Regex::new(&(regex_mode.to_string() + args.regexp_delimiter.as_ref().unwrap()))
-                .unwrap_or_else(|e| error_exit(&e.to_string()));
+    let regex_delimiter = if flag_regex_delimiter {
+        Regex::new(&(regex_mode.to_string() + args.regexp_delimiter.as_ref().unwrap()))
+            .unwrap_or_else(|e| error_exit(&e.to_string()))
     } else {
-        regex_delimiter = REGEX_WS.clone();
-    }
+        REGEX_WS.clone()
+    };
 
     // If no command is specified, set dryrun mode
     if !cmds.is_empty() {

@@ -246,8 +246,7 @@ impl PipeIntercepter {
     pub fn send_byps(&mut self, msg: String) -> Result<(), errors::ChunkSendError> {
         if self.dryrun {
             // Highlight the string instead of bypassing
-            let msg_highlighted: String;
-            msg_highlighted = HL[0].to_string() + &msg + HL[1];
+            let msg_highlighted = HL[0].to_string() + &msg + HL[1];
             debug!("tx.send => Channle({:?})", msg_highlighted);
             self.tx
                 .send(Chunk::Keep(msg_highlighted))
