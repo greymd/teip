@@ -136,6 +136,10 @@ pub fn exec_pipeline_mpsc_input (
     let mut n_writer = BufWriter::new(fd_in);
     let n_reader = BufReader::new(fd_out);
     let handler = thread::spawn(move || {
+        #[expect(
+            clippy::while_let_loop,
+            reason = "this allows us to clearly communicate the semantics of an erroring recv"
+        )]
         loop {
             let buf = match input.recv() {
                 Ok(buf) => buf,
