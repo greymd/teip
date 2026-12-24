@@ -348,7 +348,7 @@ fn main() {
     }
 
     // If no command is specified, set dryrun mode
-    if cmds.len() > 0 {
+    if !cmds.is_empty() {
         flag_dryrun = false;
     }
 

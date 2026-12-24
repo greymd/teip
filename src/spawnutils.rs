@@ -20,7 +20,7 @@ pub fn exec_cmd(
     errors::SpawnError,
 > {
     debug!("thread: exec_cmd: {:?}", cmds);
-    if cmds.len() == 0 {
+    if cmds.is_empty() {
         // In the case of dryrun, return dummy objects.
         return Ok((Box::new(io::sink()), Box::new(io::empty()), "".to_string()));
     }
