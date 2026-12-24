@@ -158,7 +158,7 @@ impl PipeIntercepter {
     ) -> Result<PipeIntercepter, errors::SpawnError> {
         let (tx, rx) = mpsc::channel();
         let is_replace = replace_str.is_some();
-        let replace_str = replace_str.unwrap_or_else(|| "".to_string());
+        let replace_str = replace_str.unwrap_or_default();
         let handler = thread::spawn(move || {
             debug!("thread: spawn");
             let mut writer = BufWriter::new(io::stdout());
