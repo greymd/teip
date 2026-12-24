@@ -75,7 +75,7 @@ impl PipeIntercepter {
                     Chunk::Keep(msg) => {
                         debug!("thread: rx.recv <= Keep:[{:?}]", msg);
                         result_writer
-                            .write(msg.as_bytes())
+                            .write_all(msg.as_bytes())
                             .unwrap_or_else(|e| exit_silently(&e.to_string()));
                     }
                     Chunk::Hole => {
@@ -83,7 +83,7 @@ impl PipeIntercepter {
                         match PipeIntercepter::read_pipe(&mut pipe_reader, line_end) {
                             Ok(msg) => {
                                 result_writer
-                                    .write(msg.as_bytes())
+                                    .write_all(msg.as_bytes())
                                     .unwrap_or_else(|e| exit_silently(&e.to_string()));
                             }
                             Err(e) => {
@@ -174,7 +174,7 @@ impl PipeIntercepter {
                     Chunk::Keep(msg) => {
                         debug!("thread: rx.recv <= Keep:[{:?}]", msg);
                         writer
-                            .write(msg.as_bytes())
+                            .write_all(msg.as_bytes())
                             .unwrap_or_else(|e| exit_silently(&e.to_string()));
                     }
                     Chunk::SHole(msg) => {
@@ -183,12 +183,12 @@ impl PipeIntercepter {
                         if is_replace {
                             let result = spawnutils::exec_cmd_sync_replace(msg, &cmds, line_end, chomp, replace_str.as_ref());
                             writer
-                                .write(result.as_bytes())
+                                .write_all(result.as_bytes())
                                 .unwrap_or_else(|e| exit_silently(&e.to_string()));
                         } else {
                             let result = spawnutils::exec_cmd_sync(msg, &cmds, line_end, chomp);
                             writer
-                                .write(result.as_bytes())
+                                .write_all(result.as_bytes())
                                 .unwrap_or_else(|e| exit_silently(&e.to_string()));
                         }
                     }
