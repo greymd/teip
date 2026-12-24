@@ -18,7 +18,7 @@ pub enum NfaState {
     InComment = 6,
     EndFieldDelim = 7,
     EndRecord = 8,
-    CRLF = 9,
+    Crlf = 9,
 }
 
 /// What should be done with input bytes during an NFA transition
@@ -195,12 +195,12 @@ impl Parser {
             }
             InRecordTerm => {
                 if self.cr == c {
-                    (CRLF, NfaType::Meta)
+                    (Crlf, NfaType::Meta)
                 } else {
                     (EndRecord, NfaType::Meta)
                 }
             }
-            CRLF => {
+            Crlf => {
                 if self.lf == c {
                     (StartRecord, NfaType::Meta)
                 } else {

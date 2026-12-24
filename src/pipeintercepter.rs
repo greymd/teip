@@ -93,7 +93,7 @@ impl PipeIntercepter {
                             }
                         }
                     }
-                    Chunk::EOF => {
+                    Chunk::Eof => {
                         debug!("thread: rx.recv <= EOF");
                         break;
                     }
@@ -192,7 +192,7 @@ impl PipeIntercepter {
                                 .unwrap_or_else(|e| exit_silently(&e.to_string()));
                         }
                     }
-                    Chunk::EOF => {
+                    Chunk::Eof => {
                         debug!("thread: rx.recv <= EOF");
                         break;
                     }
@@ -282,7 +282,7 @@ impl PipeIntercepter {
     pub fn send_eof(&self) -> Result<(), errors::ChunkSendError> {
         debug!("tx.send => EOF");
         self.tx
-            .send(Chunk::EOF)
+            .send(Chunk::Eof)
             .map_err(|e| errors::ChunkSendError::Channel(e))?;
         Ok(())
     }
