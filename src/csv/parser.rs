@@ -18,7 +18,7 @@ pub enum NfaState {
     InComment = 6,
     EndFieldDelim = 7,
     EndRecord = 8,
-    CRLF = 9,
+    Crlf = 9,
 }
 
 /// What should be done with input bytes during an NFA transition
@@ -195,12 +195,12 @@ impl Parser {
             }
             InRecordTerm => {
                 if self.cr == c {
-                    (CRLF, NfaType::Meta)
+                    (Crlf, NfaType::Meta)
                 } else {
                     (EndRecord, NfaType::Meta)
                 }
             }
-            CRLF => {
+            Crlf => {
                 if self.lf == c {
                     (StartRecord, NfaType::Meta)
                 } else {
@@ -223,11 +223,8 @@ impl Parser {
             match self.nfa_state {
                 NfaState::StartRecord => {
                     self.field = 0;
-                    match self.last_nfa_state {
-                        Some(NfaState::EndRecord) => {
-                            self.record += 1;
-                        }
-                        _ => {}
+                    if let Some(NfaState::EndRecord) = self.last_nfa_state {
+                        self.record += 1;
                     }
                 }
                 NfaState::StartField => {
@@ -241,7 +238,7 @@ impl Parser {
                 }
                 _ => {}
             }
-            self.last_nfa_state = Some(self.nfa_state.clone());
+            self.last_nfa_state = Some(self.nfa_state);
             match action {
                 NfaType::Epsilon => {},
                 _ => {
@@ -296,11 +293,8 @@ xxx,yyy,zzz
         for b in bytes {
             let res = parser.interpret(b);
             println!("{:?} record = {}, {:?}", b, parser.record(), parser.nfa_state);
-            match res {
-                Some(err) => {
-                    println!("Error: {}", err);
-                }
-                None => {}
+            if let Some(err) = res {
+                println!("Error: {}", err);
             }
         }
         assert_eq!(5, parser.record());

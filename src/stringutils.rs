@@ -1,16 +1,16 @@
 use regex::Regex;
 
 pub fn trim_eol(buf: &mut Vec<u8>) -> String {
-    if buf.ends_with(&[b'\r', b'\n']) {
+    if buf.ends_with(b"\r\n") {
         buf.pop();
         buf.pop();
         return "\r\n".to_string();
     }
-    if buf.ends_with(&[b'\n']) {
+    if buf.ends_with(b"\n") {
         buf.pop();
         return "\n".to_string();
     }
-    if buf.ends_with(&[b'\0']) {
+    if buf.ends_with(b"\0") {
         buf.pop();
         return "\0".to_string();
     }
@@ -22,11 +22,9 @@ pub fn extract_number(line: String) -> Option<u64> {
     lazy_static! {
         static ref RE: Regex = Regex::new(r"^\s*([0-9]+)").unwrap();
     }
-    let iter = RE.captures_iter(&line);
-    for cap in iter {
-        let s = &cap[1];
-        let i: u64 = s.parse().unwrap();
-        return Some(i)
+    if let Some(cap) = RE.captures_iter(&line).next() {
+        let i: u64 = cap[1].parse().unwrap();
+        return Some(i);
     }
     None
 }

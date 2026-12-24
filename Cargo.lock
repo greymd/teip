@@ -819,7 +819,6 @@ dependencies = [
  "log",
  "onig",
  "regex",
- "serde",
  "structopt",
 ]
 

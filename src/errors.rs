@@ -28,7 +28,7 @@ pub fn exit_silently(msg: &str) -> ! {
 }
 
 
-const PIPE_ERROR_MSG: &'static str = "Output of targeted command has been exhausted";
+const PIPE_ERROR_MSG: &str = "Output of targeted command has been exhausted";
 
 pub enum PipeReceiveError {
     EndOfFd,
@@ -94,8 +94,8 @@ impl fmt::Debug for ChunkSendError {
     }
 }
 
-const STDIN_ERROR_MSG: &'static str = "Failed to get FD of stdin for given command";
-const STDOUT_ERROR_MSG: &'static str = "Failed to get FD of stdout for given command";
+const STDIN_ERROR_MSG: &str = "Failed to get FD of stdin for given command";
+const STDOUT_ERROR_MSG: &str = "Failed to get FD of stdout for given command";
 
 pub enum SpawnError {
     StdinOpenFailed,

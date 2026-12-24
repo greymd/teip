@@ -12,7 +12,6 @@ license = "MIT"
 edition = "2018"
 
 [dependencies]
-serde = { version = "1", features = ["derive"] }
 regex = "1"
 log = { version = "0.4", features = ["max_level_trace", "release_max_level_warn"] }
 env_logger = "0.10.1"

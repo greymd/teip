@@ -10,7 +10,7 @@ use std::io::{self, BufRead};
 /// Bypassing particular lines based on given list ( -l )
 pub fn line_line_proc(
     ch: &mut PipeIntercepter,
-    ranges: &Vec<list::ranges::Range>,
+    ranges: &[list::ranges::Range],
     line_end: u8,
 ) -> Result<(), errors::ChunkSendError> {
     let mut i: usize = 0;
@@ -85,11 +85,11 @@ pub fn regex_line_proc(
 /// Bypassing particular strings based on Regular Expression ( -o -g )
 pub fn regex_proc(
     ch: &mut PipeIntercepter,
-    line: &Vec<u8>,
+    line: &[u8],
     re: &Regex,
     invert: bool,
 ) -> Result<(), errors::ChunkSendError> {
-    let line = String::from_utf8_lossy(&line).to_string();
+    let line = String::from_utf8_lossy(line).to_string();
     let mut left_index = 0;
     let mut right_index;
     for cap in re.find_iter(&line) {
@@ -127,10 +127,10 @@ pub fn regex_proc(
 /// Bypassing character range ( -c )
 pub fn char_proc(
     ch: &mut PipeIntercepter,
-    line: &Vec<u8>,
-    ranges: &Vec<list::ranges::Range>,
+    line: &[u8],
+    ranges: &[list::ranges::Range],
 ) -> Result<(), errors::ChunkSendError> {
-    let line = String::from_utf8_lossy(&line).to_string();
+    let line = String::from_utf8_lossy(line).to_string();
     let cs = line.chars();
     let mut str_in = String::new();
     let mut str_out = String::new();
@@ -169,11 +169,11 @@ pub fn char_proc(
 /// Bypassing white space separation ( -f )
 pub fn field_regex_proc(
     ch: &mut PipeIntercepter,
-    line: &Vec<u8>,
+    line: &[u8],
     re: &Regex,
-    ranges: &Vec<list::ranges::Range>,
+    ranges: &[list::ranges::Range],
 ) -> Result<(), errors::ChunkSendError> {
-    let line = String::from_utf8_lossy(&line).to_string();
+    let line = String::from_utf8_lossy(line).to_string();
     let mut i = 1; // current field index
     let mut ri = 0;
     let mut left_index = 0;
@@ -213,11 +213,11 @@ pub fn field_regex_proc(
 /// Bypassing field separation ( -f -d )
 pub fn field_proc(
     ch: &mut PipeIntercepter,
-    line: &Vec<u8>,
+    line: &[u8],
     delim: &str,
-    ranges: &Vec<list::ranges::Range>,
+    ranges: &[list::ranges::Range],
 ) -> Result<(), errors::ChunkSendError> {
-    let line = String::from_utf8_lossy(&line).to_string();
+    let line = String::from_utf8_lossy(line).to_string();
     let chunks = line.split(delim);
     let mut ri = 0;
     for (i, chunk) in chunks.enumerate() {
@@ -367,7 +367,7 @@ pub fn exoffload_proc(
 /// This function is called from main() when --csv option is specified.
 pub fn csv_proc(
     ch: &mut PipeIntercepter,
-    ranges: &Vec<list::ranges::Range>,
+    ranges: &[list::ranges::Range],
     line_end: u8,
     flag_solid: bool,
     ) -> Result<(), errors::ChunkSendError> {
@@ -387,7 +387,7 @@ pub fn csv_proc(
                 let line = String::from_utf8_lossy(&buf).to_string();
                 let cs = line.chars();
                 // Check each byte in the line
-                for (_, c) in cs.enumerate() {
+                for c in cs {
                     parser.interpret(c);
                     if parser.is_in_field() && ( flag_solid || c != line_end_char ) {
                         let field = parser.field() as usize;

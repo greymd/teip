@@ -19,8 +19,6 @@ impl FromStr for Range {
     type Err = &'static str;
 
     fn from_str(s: &str) -> Result<Range, &'static str> {
-        use std::usize::MAX;
-
         let mut parts = s.splitn(2, '-');
 
         let field = "fields and positions are numbered from 1";
@@ -39,10 +37,10 @@ impl FromStr for Range {
                     Err(inval)
                 }
             }
-            (Some(n), Some(m)) if m.is_empty() => {
+            (Some(n), Some("")) => {
                 if let Ok(low) = n.parse::<usize>() {
                     if low > 0 {
-                        Ok(Range { low, high: MAX - 1 })
+                        Ok(Range { low, high: usize::MAX - 1 })
                     } else {
                         Err(field)
                     }
@@ -50,7 +48,7 @@ impl FromStr for Range {
                     Err(inval)
                 }
             }
-            (Some(n), Some(m)) if n.is_empty() => {
+            (Some(""), Some(m)) => {
                 if let Ok(high) = m.parse::<usize>() {
                     if high > 0 {
                         Ok(Range { low: 1, high })
@@ -108,8 +106,6 @@ impl Range {
 }
 
 pub fn complement(ranges: &[Range]) -> Vec<Range> {
-    use std::usize;
-
     let mut complements = Vec::with_capacity(ranges.len() + 1);
 
     if !ranges.is_empty() && ranges[0].low > 1 {

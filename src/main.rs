@@ -37,7 +37,7 @@ use impure::onig;
 #[cfg(not(feature = "oniguruma"))]
 use pure::onig;
 
-const CMD: &'static str = env!("CARGO_PKG_NAME"); // "teip"
+const CMD: &str = env!("CARGO_PKG_NAME"); // "teip"
 pub const DEFAULT_CAP: usize = 1024;
 
 lazy_static! {
@@ -116,7 +116,6 @@ EXAMPLES:
 
 Full documentation at:<https://github.com/greymd/teip>\n",
 )]
-
 struct Args {
     #[structopt(short = "g", help = "Act on lines that match the regular expression <pattern>")]
     regex: Option<String>,
@@ -192,10 +191,10 @@ fn main() {
     let flag_field = args.list.is_some();
     let flag_delimiter = args.delimiter.is_some();
     let flag_csv = args.csv;
-    let delimiter = args.delimiter.as_ref().map(|s| s.as_str()).unwrap_or("");
+    let delimiter = args.delimiter.as_deref().unwrap_or("");
     let flag_regex_delimiter = args.regexp_delimiter.is_some();
     let mut flag_exoffload = args.exoffload_pipeline.is_some();
-    let mut exoffload_pipeline = args.exoffload_pipeline.as_ref().map(|s| s.as_str()).unwrap_or("");
+    let mut exoffload_pipeline = args.exoffload_pipeline.as_deref().unwrap_or("");
 
     let mut regex_mode = String::new();
     let mut regex_compiled = Regex::new("").unwrap();
@@ -205,7 +204,6 @@ fn main() {
     let mut process_each_line = true; // true if single hole is always coveres entire line
     let mut ch: PipeIntercepter;
     let mut flag_dryrun = true;
-    let regex_delimiter;
 
     if let Some(shell) = args.completion {
         use structopt::clap::Shell;
@@ -340,16 +338,15 @@ fn main() {
     }
 
     // If -D option is specified, compile regex delimiter
-    if flag_regex_delimiter {
-        regex_delimiter =
-            Regex::new(&(regex_mode.to_string() + args.regexp_delimiter.as_ref().unwrap()))
-                .unwrap_or_else(|e| error_exit(&e.to_string()));
+    let regex_delimiter = if flag_regex_delimiter {
+        Regex::new(&(regex_mode.to_string() + args.regexp_delimiter.as_ref().unwrap()))
+            .unwrap_or_else(|e| error_exit(&e.to_string()))
     } else {
-        regex_delimiter = REGEX_WS.clone();
-    }
+        REGEX_WS.clone()
+    };
 
     // If no command is specified, set dryrun mode
-    if cmds.len() > 0 {
+    if !cmds.is_empty() {
         flag_dryrun = false;
     }
 

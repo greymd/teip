@@ -20,7 +20,7 @@ pub fn exec_cmd(
     errors::SpawnError,
 > {
     debug!("thread: exec_cmd: {:?}", cmds);
-    if cmds.len() == 0 {
+    if cmds.is_empty() {
         // In the case of dryrun, return dummy objects.
         return Ok((Box::new(io::sink()), Box::new(io::empty()), "".to_string()));
     }
@@ -29,7 +29,7 @@ pub fn exec_cmd(
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()
-        .map_err(|e| errors::SpawnError::Io(e))?;
+        .map_err(errors::SpawnError::Io)?;
     let first = &cmds[0];
     let child_stdin = child.stdin.ok_or(errors::SpawnError::StdinOpenFailed)?;
     let child_stdout = child.stdout.ok_or(errors::SpawnError::StdoutOpenFailed)?;
@@ -136,6 +136,10 @@ pub fn exec_pipeline_mpsc_input (
     let mut n_writer = BufWriter::new(fd_in);
     let n_reader = BufReader::new(fd_out);
     let handler = thread::spawn(move || {
+        #[expect(
+            clippy::while_let_loop,
+            reason = "this allows us to clearly communicate the semantics of an erroring recv"
+        )]
         loop {
             let buf = match input.recv() {
                 Ok(buf) => buf,
@@ -143,7 +147,8 @@ pub fn exec_pipeline_mpsc_input (
             };
             match n_writer.write(&buf) {
                 Ok(0) => break,
-                _ => {},         // Ignore error because the command may not accept standard input (i.e seq command).
+                Ok(_) => {},     // continue
+                Err(_) => {},    // Ignore error because the command may not accept standard input (i.e seq command).
             };
         }
         n_writer = BufWriter::new(Box::new(io::sink()));
@@ -164,7 +169,7 @@ pub fn exec_pipeline_mpsc_input (
 /// ```
 /// => `stdin1` and `stdin2` will receive identical data as `io::stdin()`.
 pub fn tee(
-    input: (impl Read + Send + 'static),
+    input: impl Read + Send + 'static,
     line_end: u8
 ) -> std::result::Result<(Receiver<Vec<u8>>, Receiver<Vec<u8>>, JoinHandle<()>), errors::SpawnError> {
     let (tx1, rx1) = mpsc::channel();
@@ -192,7 +197,7 @@ pub fn tee(
                 };
             }
     });
-    return Ok((rx1, rx2, handler))
+    Ok((rx1, rx2, handler))
 }
 
 /// Extract numbers from noisey strings.
@@ -211,22 +216,16 @@ pub fn clean_numbers (
                 Err(_) => break,
             };
             let line = String::from_utf8_lossy(&buf).to_string();
-            match stringutils::extract_number(line) {
-                Some(i) => {
-                    match tx.send(i) {
-                        Ok(_) => (),
-                        Err(_) => {
-                            break;
-                        },
-                    }
-                },
-                None => {},
-            };
+            if let Some(i) = stringutils::extract_number(line) {
+                if tx.send(i).is_err() {
+                    break;
+                }
+            }
         }
         drop(tx);
         debug!("clean_numbers: thread: end");
     });
-    return (rx, handler)
+    (rx, handler)
 }
 
 #[cfg(test)]
@@ -243,7 +242,7 @@ mod test {
                     assert_eq!(s, e);
                 },
                 Err(_) => {
-                    assert!(false);
+                    panic!();
                 },
             }
             match stdin2.recv() {
@@ -251,7 +250,7 @@ mod test {
                     assert_eq!(s, e);
                 },
                 Err(_) => {
-                    assert!(false);
+                    panic!();
                 },
             }
         }
@@ -313,7 +312,7 @@ mod test {
                 assert_eq!(n, 3);
             },
             Err(_) => {
-                assert!(false);
+                panic!();
             },
         };
     }
