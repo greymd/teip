@@ -29,7 +29,7 @@ pub fn exec_cmd(
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()
-        .map_err(|e| errors::SpawnError::Io(e))?;
+        .map_err(errors::SpawnError::Io)?;
     let first = &cmds[0];
     let child_stdin = child.stdin.ok_or(errors::SpawnError::StdinOpenFailed)?;
     let child_stdout = child.stdout.ok_or(errors::SpawnError::StdoutOpenFailed)?;

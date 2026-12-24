@@ -221,7 +221,7 @@ impl PipeIntercepter {
         let mut buf = Vec::with_capacity(DEFAULT_CAP);
         let n = reader
             .read_until(line_end, &mut buf)
-            .map_err(|e| errors::PipeReceiveError::Io(e))?;
+            .map_err(errors::PipeReceiveError::Io)?;
         if n == 0 {
             // If pipe is exhausted, throw error.
             return Err(errors::PipeReceiveError::EndOfFd);
@@ -237,7 +237,7 @@ impl PipeIntercepter {
         debug!("tx.send => Channle({:?})", msg);
         self.tx
             .send(Chunk::Keep(msg))
-            .map_err(|e| errors::ChunkSendError::Channel(e))?;
+            .map_err(errors::ChunkSendError::Channel)?;
         Ok(())
     }
 
@@ -251,29 +251,29 @@ impl PipeIntercepter {
             debug!("tx.send => Channle({:?})", msg_highlighted);
             self.tx
                 .send(Chunk::Keep(msg_highlighted))
-                .map_err(|e| errors::ChunkSendError::Channel(e))?;
+                .map_err(errors::ChunkSendError::Channel)?;
             return Ok(());
         }
         if self.solid {
             debug!("tx.send => Solid({:?})", msg);
             self.tx
                 .send(Chunk::SHole(msg))
-                .map_err(|e| errors::ChunkSendError::Channel(e))?;
+                .map_err(errors::ChunkSendError::Channel)?;
             Ok(())
         } else {
             debug!("tx.send => Hole");
             self.tx
                 .send(Chunk::Hole)
-                .map_err(|e| errors::ChunkSendError::Channel(e))?;
+                .map_err(errors::ChunkSendError::Channel)?;
             debug!("stdin => {}[line_end]", msg);
             // FIXME: Marging line_end to the end of the string may improve the performance.
             //        Need benchmarking.
             self.pipe_writer
                 .write(msg.as_bytes())
-                .map_err(|e| errors::ChunkSendError::Pipe(e))?;
+                .map_err(errors::ChunkSendError::Pipe)?;
             self.pipe_writer
                 .write(&[self.line_end])
-                .map_err(|e| errors::ChunkSendError::Pipe(e))?;
+                .map_err(errors::ChunkSendError::Pipe)?;
             Ok(())
         }
     }
@@ -283,7 +283,7 @@ impl PipeIntercepter {
         debug!("tx.send => EOF");
         self.tx
             .send(Chunk::Eof)
-            .map_err(|e| errors::ChunkSendError::Channel(e))?;
+            .map_err(errors::ChunkSendError::Channel)?;
         Ok(())
     }
 }
