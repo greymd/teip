@@ -89,7 +89,7 @@ pub fn regex_proc(
     re: &Regex,
     invert: bool,
 ) -> Result<(), errors::ChunkSendError> {
-    let line = String::from_utf8_lossy(&line).to_string();
+    let line = String::from_utf8_lossy(line).to_string();
     let mut left_index = 0;
     let mut right_index;
     for cap in re.find_iter(&line) {
@@ -130,7 +130,7 @@ pub fn char_proc(
     line: &Vec<u8>,
     ranges: &Vec<list::ranges::Range>,
 ) -> Result<(), errors::ChunkSendError> {
-    let line = String::from_utf8_lossy(&line).to_string();
+    let line = String::from_utf8_lossy(line).to_string();
     let cs = line.chars();
     let mut str_in = String::new();
     let mut str_out = String::new();
@@ -173,7 +173,7 @@ pub fn field_regex_proc(
     re: &Regex,
     ranges: &Vec<list::ranges::Range>,
 ) -> Result<(), errors::ChunkSendError> {
-    let line = String::from_utf8_lossy(&line).to_string();
+    let line = String::from_utf8_lossy(line).to_string();
     let mut i = 1; // current field index
     let mut ri = 0;
     let mut left_index = 0;
@@ -217,7 +217,7 @@ pub fn field_proc(
     delim: &str,
     ranges: &Vec<list::ranges::Range>,
 ) -> Result<(), errors::ChunkSendError> {
-    let line = String::from_utf8_lossy(&line).to_string();
+    let line = String::from_utf8_lossy(line).to_string();
     let chunks = line.split(delim);
     let mut ri = 0;
     for (i, chunk) in chunks.enumerate() {
