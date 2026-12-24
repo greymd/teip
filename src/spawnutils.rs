@@ -164,7 +164,7 @@ pub fn exec_pipeline_mpsc_input (
 /// ```
 /// => `stdin1` and `stdin2` will receive identical data as `io::stdin()`.
 pub fn tee(
-    input: (impl Read + Send + 'static),
+    input: impl Read + Send + 'static,
     line_end: u8
 ) -> std::result::Result<(Receiver<Vec<u8>>, Receiver<Vec<u8>>, JoinHandle<()>), errors::SpawnError> {
     let (tx1, rx1) = mpsc::channel();
