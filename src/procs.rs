@@ -10,7 +10,7 @@ use std::io::{self, BufRead};
 /// Bypassing particular lines based on given list ( -l )
 pub fn line_line_proc(
     ch: &mut PipeIntercepter,
-    ranges: &Vec<list::ranges::Range>,
+    ranges: &[list::ranges::Range],
     line_end: u8,
 ) -> Result<(), errors::ChunkSendError> {
     let mut i: usize = 0;
@@ -85,7 +85,7 @@ pub fn regex_line_proc(
 /// Bypassing particular strings based on Regular Expression ( -o -g )
 pub fn regex_proc(
     ch: &mut PipeIntercepter,
-    line: &Vec<u8>,
+    line: &[u8],
     re: &Regex,
     invert: bool,
 ) -> Result<(), errors::ChunkSendError> {
@@ -127,8 +127,8 @@ pub fn regex_proc(
 /// Bypassing character range ( -c )
 pub fn char_proc(
     ch: &mut PipeIntercepter,
-    line: &Vec<u8>,
-    ranges: &Vec<list::ranges::Range>,
+    line: &[u8],
+    ranges: &[list::ranges::Range],
 ) -> Result<(), errors::ChunkSendError> {
     let line = String::from_utf8_lossy(line).to_string();
     let cs = line.chars();
@@ -169,9 +169,9 @@ pub fn char_proc(
 /// Bypassing white space separation ( -f )
 pub fn field_regex_proc(
     ch: &mut PipeIntercepter,
-    line: &Vec<u8>,
+    line: &[u8],
     re: &Regex,
-    ranges: &Vec<list::ranges::Range>,
+    ranges: &[list::ranges::Range],
 ) -> Result<(), errors::ChunkSendError> {
     let line = String::from_utf8_lossy(line).to_string();
     let mut i = 1; // current field index
@@ -213,9 +213,9 @@ pub fn field_regex_proc(
 /// Bypassing field separation ( -f -d )
 pub fn field_proc(
     ch: &mut PipeIntercepter,
-    line: &Vec<u8>,
+    line: &[u8],
     delim: &str,
-    ranges: &Vec<list::ranges::Range>,
+    ranges: &[list::ranges::Range],
 ) -> Result<(), errors::ChunkSendError> {
     let line = String::from_utf8_lossy(line).to_string();
     let chunks = line.split(delim);
@@ -367,7 +367,7 @@ pub fn exoffload_proc(
 /// This function is called from main() when --csv option is specified.
 pub fn csv_proc(
     ch: &mut PipeIntercepter,
-    ranges: &Vec<list::ranges::Range>,
+    ranges: &[list::ranges::Range],
     line_end: u8,
     flag_solid: bool,
     ) -> Result<(), errors::ChunkSendError> {
