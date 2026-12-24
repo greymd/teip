@@ -242,7 +242,7 @@ mod test {
                     assert_eq!(s, e);
                 },
                 Err(_) => {
-                    assert!(false);
+                    panic!();
                 },
             }
             match stdin2.recv() {
@@ -250,7 +250,7 @@ mod test {
                     assert_eq!(s, e);
                 },
                 Err(_) => {
-                    assert!(false);
+                    panic!();
                 },
             }
         }
@@ -312,7 +312,7 @@ mod test {
                 assert_eq!(n, 3);
             },
             Err(_) => {
-                assert!(false);
+                panic!();
             },
         };
     }
