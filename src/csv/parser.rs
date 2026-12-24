@@ -223,11 +223,8 @@ impl Parser {
             match self.nfa_state {
                 NfaState::StartRecord => {
                     self.field = 0;
-                    match self.last_nfa_state {
-                        Some(NfaState::EndRecord) => {
-                            self.record += 1;
-                        }
-                        _ => {}
+                    if let Some(NfaState::EndRecord) = self.last_nfa_state {
+                        self.record += 1;
                     }
                 }
                 NfaState::StartField => {
@@ -296,11 +293,8 @@ xxx,yyy,zzz
         for b in bytes {
             let res = parser.interpret(b);
             println!("{:?} record = {}, {:?}", b, parser.record(), parser.nfa_state);
-            match res {
-                Some(err) => {
-                    println!("Error: {}", err);
-                }
-                None => {}
+            if let Some(err) = res {
+                println!("Error: {}", err);
             }
         }
         assert_eq!(5, parser.record());

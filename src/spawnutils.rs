@@ -143,7 +143,8 @@ pub fn exec_pipeline_mpsc_input (
             };
             match n_writer.write(&buf) {
                 Ok(0) => break,
-                _ => {},         // Ignore error because the command may not accept standard input (i.e seq command).
+                Ok(_) => {},     // continue
+                Err(_) => {},    // Ignore error because the command may not accept standard input (i.e seq command).
             };
         }
         n_writer = BufWriter::new(Box::new(io::sink()));
@@ -211,17 +212,11 @@ pub fn clean_numbers (
                 Err(_) => break,
             };
             let line = String::from_utf8_lossy(&buf).to_string();
-            match stringutils::extract_number(line) {
-                Some(i) => {
-                    match tx.send(i) {
-                        Ok(_) => (),
-                        Err(_) => {
-                            break;
-                        },
-                    }
-                },
-                None => {},
-            };
+            if let Some(i) = stringutils::extract_number(line) {
+                if tx.send(i).is_err() {
+                    break;
+                }
+            }
         }
         drop(tx);
         debug!("clean_numbers: thread: end");
