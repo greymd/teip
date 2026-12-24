@@ -191,10 +191,10 @@ fn main() {
     let flag_field = args.list.is_some();
     let flag_delimiter = args.delimiter.is_some();
     let flag_csv = args.csv;
-    let delimiter = args.delimiter.as_ref().map(|s| s.as_str()).unwrap_or("");
+    let delimiter = args.delimiter.as_deref().unwrap_or("");
     let flag_regex_delimiter = args.regexp_delimiter.is_some();
     let mut flag_exoffload = args.exoffload_pipeline.is_some();
-    let mut exoffload_pipeline = args.exoffload_pipeline.as_ref().map(|s| s.as_str()).unwrap_or("");
+    let mut exoffload_pipeline = args.exoffload_pipeline.as_deref().unwrap_or("");
 
     let mut regex_mode = String::new();
     let mut regex_compiled = Regex::new("").unwrap();
