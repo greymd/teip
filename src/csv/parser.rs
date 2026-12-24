@@ -238,7 +238,7 @@ impl Parser {
                 }
                 _ => {}
             }
-            self.last_nfa_state = Some(self.nfa_state.clone());
+            self.last_nfa_state = Some(self.nfa_state);
             match action {
                 NfaType::Epsilon => {},
                 _ => {
